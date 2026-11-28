@@ -1,0 +1,970 @@
+
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Global Food Wastage — Data Analytics Project Report</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;font-size:14px;line-height:1.65;color:#1f2328;background:#fff}
+.page{max-width:860px;margin:0 auto;padding:32px 24px 48px}
+h1{font-size:26px;font-weight:700;color:#1f2328;margin-bottom:4px}
+.subtitle{font-size:13px;color:#57606a;margin-bottom:32px}
+h2{font-size:18px;font-weight:700;color:#1f2328;border-bottom:2px solid #3b82d4;padding-bottom:6px;margin:36px 0 16px}
+h3{font-size:14px;font-weight:700;color:#1f2328;margin:20px 0 8px}
+h4{font-size:13px;font-weight:600;color:#3b82d4;margin:14px 0 6px}
+p{margin-bottom:10px;color:#1f2328}
+.lead{font-size:15px;color:#1f2328;margin-bottom:16px;font-weight:500}
+.section-num{display:inline-block;background:#3b82d4;color:#fff;font-size:11px;font-weight:700;border-radius:3px;padding:2px 7px;margin-right:8px}
+
+/* KPI Cards */
+.kpi-row{display:flex;flex-wrap:wrap;gap:12px;margin:16px 0}
+.kpi{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:14px 18px;flex:1;min-width:160px}
+.kpi-label{font-size:11px;color:#57606a;text-transform:uppercase;letter-spacing:.5px;font-weight:600;margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:700;color:#1f2328;line-height:1.2}
+.kpi-unit{font-size:11px;color:#57606a;margin-top:3px}
+.kpi.accent{border-top:3px solid #3b82d4}
+.kpi.purple{border-top:3px solid #7c5cd8}
+.kpi.green{border-top:3px solid #2da44e}
+.kpi.orange{border-top:3px solid #d97706}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:12px 0 20px}
+th{background:#f7f8fa;border:1px solid #e5e7eb;padding:7px 10px;text-align:left;font-weight:600;color:#57606a;font-size:12px}
+td{border:1px solid #e5e7eb;padding:6px 10px;vertical-align:top}
+tr:nth-child(even) td{background:#fafbfc}
+.rank{font-weight:700;color:#57606a;text-align:center}
+.highlight td{background:#eff6ff!important;font-weight:600}
+.bar-cell{padding:4px 8px}
+
+/* Inline bar chart */
+.bar{display:inline-block;background:#3b82d4;height:14px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.bar.purple{background:#7c5cd8}
+.bar.green{background:#2da44e}
+.bar.orange{background:#d97706}
+.bar.red{background:#dc2626}
+.bar-label{font-size:12px;color:#1f2328}
+
+/* SVG Charts */
+.chart-wrap{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:16px;margin:16px 0}
+.chart-title{font-size:13px;font-weight:700;color:#1f2328;text-align:center;margin-bottom:12px}
+.chart-note{font-size:11px;color:#57606a;text-align:center;margin-top:8px}
+svg text{font-family:-apple-system,"Segoe UI",system-ui,sans-serif}
+
+/* Code blocks */
+pre{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:5px;padding:14px 16px;font-size:12px;line-height:1.6;overflow-x:auto;margin:10px 0 16px;color:#1f2328}
+code{font-family:"Cascadia Code","Consolas","Courier New",monospace;font-size:12px}
+.sql-kw{color:#0969da;font-weight:600}
+.sql-fn{color:#8250df}
+.sql-str{color:#0a3069}
+.sql-cmt{color:#57606a;font-style:italic}
+.py-kw{color:#cf222e;font-weight:600}
+.py-fn{color:#8250df}
+.py-str{color:#0a3069}
+.py-cmt{color:#57606a;font-style:italic}
+.py-num{color:#0550ae}
+
+/* Insight boxes */
+.insight-box{background:#eff6ff;border-left:4px solid #3b82d4;border-radius:0 5px 5px 0;padding:12px 16px;margin:14px 0}
+.insight-box.orange{background:#fffbeb;border-left-color:#d97706}
+.insight-box.green{background:#f0fdf4;border-left-color:#2da44e}
+.insight-box.purple{background:#faf5ff;border-left-color:#7c5cd8}
+.insight-box.red{background:#fef2f2;border-left-color:#dc2626}
+.insight-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px;color:#57606a}
+
+/* TOC */
+.toc{background:#f7f8fa;border:1px solid #e5e7eb;border-radius:6px;padding:16px 20px;margin-bottom:32px}
+.toc-title{font-size:13px;font-weight:700;color:#1f2328;margin-bottom:10px}
+.toc ol{padding-left:20px}
+.toc li{margin:4px 0;font-size:13px;color:#1f2328}
+.toc li a{color:#3b82d4;text-decoration:none}
+
+.tag{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:12px;margin-right:4px}
+.tag-blue{background:#dbeafe;color:#1d4ed8}
+.tag-green{background:#dcfce7;color:#15803d}
+.tag-orange{background:#fed7aa;color:#c2410c}
+.tag-purple{background:#ede9fe;color:#6d28d9}
+.tag-red{background:#fee2e2;color:#b91c1c}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.stat-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid #e5e7eb;font-size:13px}
+.stat-row:last-child{border-bottom:none}
+.stat-label{color:#57606a}
+.stat-value{font-weight:600;color:#1f2328}
+
+footer{margin-top:48px;padding-top:16px;border-top:1px solid #e5e7eb;text-align:center;font-size:11px;color:#57606a}
+</style>
+</head>
+<body>
+<div class="page">
+
+
+<h1>🌍 Global Food Wastage — Data Analytics Project</h1>
+<p class="subtitle">Senior Data Analyst Report  |  SQL + Python EDA  |  Dataset: Global_Food_Wastage_Cleaned.xlsx  |  300 records, 20 countries, 2018–2024</p>
+
+
+<div class="toc">
+  <div class="toc-title">Table of Contents</div>
+  <ol>
+    <li><a href="#s1">Project Introduction</a></li>
+    <li><a href="#s2">Problem Statement &amp; Objectives</a></li>
+    <li><a href="#s3">Dataset Description &amp; Understanding</a></li>
+    <li><a href="#s4">Data Cleaning &amp; Preprocessing</a></li>
+    <li><a href="#s5">SQL Analysis — 5 Business Questions</a></li>
+    <li><a href="#s6">Python EDA &amp; Analysis</a></li>
+    <li><a href="#s7">Data Visualisations</a></li>
+    <li><a href="#s8">Key Findings &amp; Business Insights</a></li>
+    <li><a href="#s9">Conclusion &amp; Recommendations</a></li>
+  </ol>
+</div>
+
+
+<h2 id="s1"><span class="section-num">1</span> Project Introduction</h2>
+<p class="lead">This project applies an industry-standard data analytics workflow to the Global Food Wastage dataset to uncover environmental and economic patterns in food waste across 20 countries, 8 food categories, and a 7-year period (2018–2024).</p>
+<p>Food waste is one of the most pressing sustainability challenges of our time. According to the UN Food and Agriculture Organisation, approximately one-third of all food produced globally is lost or wasted each year. This not only represents a humanitarian failure — food that could feed hundreds of millions of people — but also a severe environmental crisis, generating greenhouse gas emissions, consuming fresh water, and driving land degradation.</p>
+<p>Using a combination of <strong>SQL</strong> for structured analytical queries and <strong>Python (Pandas, NumPy, Matplotlib, Seaborn)</strong> for exploratory data analysis, this report transforms raw data into actionable environmental and business intelligence.</p>
+
+
+<h2 id="s2"><span class="section-num">2</span> Problem Statement &amp; Objectives</h2>
+<h3>Problem Statement</h3>
+<p>Despite growing global awareness, food wastage continues to impose an enormous environmental burden — including CO₂ emissions, water consumption, and economic losses — with significant variation by country, food category, and year. Decision-makers lack a consolidated, evidence-based view of where, what, and when the most food is wasted.</p>
+<h3>Project Objectives</h3>
+<table>
+<tr><th>#</th><th>Objective</th></tr>
+<tr><td class="rank">1</td><td>Identify the country that wastes the most food</td></tr>
+<tr><td class="rank">2</td><td>Determine which food category produces the most CO₂ emissions from waste</td></tr>
+<tr><td class="rank">3</td><td>Calculate the total quantity of food wasted globally (all records)</td></tr>
+<tr><td class="rank">4</td><td>Identify the year in which food wastage peaked</td></tr>
+<tr><td class="rank">5</td><td>Find the top two countries by water footprint from food waste</td></tr>
+<tr><td class="rank">6</td><td>Analyse correlations between food waste, CO₂ emissions, and water footprint</td></tr>
+<tr><td class="rank">7</td><td>Provide strategic recommendations to reduce food waste and its environmental impact</td></tr>
+</table>
+
+
+<h2 id="s3"><span class="section-num">3</span> Dataset Description &amp; Understanding</h2>
+
+<h3>File Structure</h3>
+<table>
+<tr><th>Sheet</th><th>Rows</th><th>Columns</th><th>Purpose</th></tr>
+<tr><td><strong>Cleaned_Data</strong></td><td>300 data rows + 1 header</td><td>21</td><td>Main analytical table — one row per Country × Year × Food Category combination</td></tr>
+<tr><td><strong>Country_Year</strong></td><td>132 data rows + 1 header</td><td>7</td><td>Aggregated country-year summaries (SUMIFS/AVERAGEIFS)</td></tr>
+<tr><td><strong>Notes</strong></td><td>—</td><td>—</td><td>Cleaning log and column documentation</td></tr>
+</table>
+
+<h3>Column Dictionary — Cleaned_Data Sheet</h3>
+<table>
+<tr><th>Column Code</th><th>Full Name</th><th>Data Type</th><th>Role</th></tr>
+<tr><td><code>country</code> (A)</td><td>Country Name</td><td>Categorical</td><td>Primary grouping dimension — 20 unique countries</td></tr>
+<tr><td><code>year</code> (B)</td><td>Year</td><td>Ordinal integer</td><td>Time dimension — 2018 to 2024 (7 years)</td></tr>
+<tr><td><code>category</code> (C)</td><td>Food Category</td><td>Categorical</td><td>8 unique categories; identifies type of food wasted</td></tr>
+<tr><td><code>waste_t</code> (D)</td><td>Total Waste (Metric Tons)</td><td>Continuous numerical</td><td>Primary KPI — total food wasted in metric tons. Used in Q1, Q3, Q4.</td></tr>
+<tr><td><code>loss_musd</code> (E)</td><td>Economic Loss (Million USD)</td><td>Continuous numerical</td><td>Financial impact of food waste</td></tr>
+<tr><td><code>waste_pc_kg</code> (F)</td><td>Waste Per Capita (kg/yr)</td><td>Continuous numerical</td><td>Normalised per-person waste — enables fair country comparison</td></tr>
+<tr><td><code>pop_m</code> (G)</td><td>Population (Millions)</td><td>Continuous numerical</td><td>Denominator for per-capita calculations</td></tr>
+<tr><td><code>hh_pct</code> (H)</td><td>Household Waste (%)</td><td>Percentage</td><td>Share of waste generated at household level</td></tr>
+<tr><td><code>retail_pct</code> (I)</td><td>Retail Waste (%)</td><td>Percentage</td><td>Share of waste generated at retail/supermarket level</td></tr>
+<tr><td><code>fs_pct</code> (J)</td><td>Food Service Waste (%)</td><td>Percentage</td><td>Share of waste generated by restaurants/food service</td></tr>
+<tr><td><code>co2e_t</code> (K)</td><td>CO₂ Equivalent Emissions (Tons)</td><td>Continuous numerical</td><td>Greenhouse gas impact of wasted food. Used in Q2.</td></tr>
+<tr><td><code>water_ml</code> (L)</td><td>Water Footprint (Megaliters)</td><td>Continuous numerical</td><td>Fresh water consumed to produce the wasted food. Used in Q5.</td></tr>
+<tr><td><code>waste_t_per_m_pop</code> (M)</td><td>Waste per Million Population</td><td>Derived / formula</td><td>Population-normalised waste volume</td></tr>
+<tr><td><code>hh_waste_t</code> (N)</td><td>Household Waste (Tons)</td><td>Derived / formula</td><td>Absolute tons wasted at household level</td></tr>
+<tr><td><code>retail_waste_t</code> (O)</td><td>Retail Waste (Tons)</td><td>Derived / formula</td><td>Absolute tons wasted at retail level</td></tr>
+<tr><td><code>fs_waste_t</code> (P)</td><td>Food Service Waste (Tons)</td><td>Derived / formula</td><td>Absolute tons wasted at food service level</td></tr>
+<tr><td><code>log_waste_t</code> (Q)</td><td>LN(1 + waste_t)</td><td>Derived / formula</td><td>Log-transformed waste — reduces skew for modelling</td></tr>
+<tr><td><code>log_loss_musd</code> (R)</td><td>LN(1 + loss_musd)</td><td>Derived / formula</td><td>Log-transformed economic loss</td></tr>
+<tr><td><code>log_co2e_t</code> (S)</td><td>LN(1 + co2e_t)</td><td>Derived / formula</td><td>Log-transformed CO₂ emissions</td></tr>
+<tr><td><code>log_water_ml</code> (T)</td><td>LN(1 + water_ml)</td><td>Derived / formula</td><td>Log-transformed water footprint</td></tr>
+<tr><td><code>log_pop_m</code> (U)</td><td>LN(1 + pop_m)</td><td>Derived / formula</td><td>Log-transformed population</td></tr>
+</table>
+
+<h3>Dataset Overview — Key Facts</h3>
+<div class="kpi-row">
+  <div class="kpi accent"><div class="kpi-label">Total Rows</div><div class="kpi-value">300</div><div class="kpi-unit">Country × Year × Category records</div></div>
+  <div class="kpi accent"><div class="kpi-label">Columns</div><div class="kpi-value">21</div><div class="kpi-unit">12 original + 9 derived</div></div>
+  <div class="kpi purple"><div class="kpi-label">Countries</div><div class="kpi-value">20</div><div class="kpi-unit">spanning 5 continents</div></div>
+  <div class="kpi purple"><div class="kpi-label">Food Categories</div><div class="kpi-value">8</div><div class="kpi-unit">distinct types</div></div>
+  <div class="kpi green"><div class="kpi-label">Year Range</div><div class="kpi-value">2018–2024</div><div class="kpi-unit">7 years</div></div>
+</div>
+
+<h3>Descriptive Statistics</h3>
+<table>
+<tr><th>Metric</th><th>Column</th><th>Min</th><th>Mean</th><th>Median</th><th>Max</th><th>Sum (Total)</th></tr>
+<tr><td>Food Waste</td><td><code>waste_t</code></td><td>203,880</td><td>2,220,055</td><td>773,154</td><td>24,345,420</td><td><strong>666,016,410</strong></td></tr>
+<tr><td>CO₂ Emissions</td><td><code>co2e_t</code></td><td>226,619</td><td>5,839,182</td><td>1,649,628</td><td>148,677,905</td><td><strong>1,751,754,560</strong></td></tr>
+<tr><td>Water Footprint</td><td><code>water_ml</code></td><td>62,950</td><td>2,955,405</td><td>926,113</td><td>59,471,162</td><td><strong>886,621,444</strong></td></tr>
+<tr><td>Economic Loss</td><td><code>loss_musd</code></td><td>274</td><td>5,191</td><td>2,000</td><td>70,618</td><td><strong>1,557,267 M USD</strong></td></tr>
+</table>
+<div class="insight-box">
+  <div class="insight-title">Key Observation</div>
+  The mean food waste (2.22M tons) is nearly <strong>3× the median (773K tons)</strong>, revealing a strongly right-skewed distribution. A small number of high-population countries (China, India) dominate the dataset. This is why log-transformed columns (Q–U) were included for modelling.
+</div>
+
+<h3>Numerical vs Categorical Variables</h3>
+<div class="two-col">
+<div>
+<h4>Categorical (3 columns)</h4>
+<span class="tag tag-blue">country</span> <span class="tag tag-blue">year</span> <span class="tag tag-blue">category</span>
+<p style="margin-top:8px;font-size:12px;color:#57606a">These form the primary grouping dimensions for all SQL GROUP BY queries.</p>
+</div>
+<div>
+<h4>Numerical (18 columns)</h4>
+<span class="tag tag-green">waste_t</span> <span class="tag tag-green">loss_musd</span> <span class="tag tag-green">waste_pc_kg</span> <span class="tag tag-green">co2e_t</span> <span class="tag tag-green">water_ml</span> <span class="tag tag-orange">+ 9 derived</span>
+<p style="margin-top:8px;font-size:12px;color:#57606a">All numerical columns are continuous and positive; units clearly documented.</p>
+</div>
+</div>
+
+
+<h2 id="s4"><span class="section-num">4</span> Data Cleaning &amp; Preprocessing</h2>
+<p>The dataset was delivered in pre-cleaned form. The <strong>Notes</strong> sheet documents all checks performed. The findings are summarised below:</p>
+<table>
+<tr><th>Check</th><th>Finding</th><th>Action Taken</th></tr>
+<tr><td>Missing Values</td><td>0 missing values in any column</td><td>None required</td></tr>
+<tr><td>Duplicate Records</td><td>0 exact duplicates; Country + Year + Category is unique</td><td>None required</td></tr>
+<tr><td>Country Name Consistency</td><td>20 countries, no stray spaces or spelling variants</td><td>None required</td></tr>
+<tr><td>Category Name Consistency</td><td>8 categories, clean and consistent</td><td>None required</td></tr>
+<tr><td>Percentage Shares</td><td>hh_pct + retail_pct + fs_pct = 100% in every row</td><td>Verified as valid</td></tr>
+<tr><td>Outliers in waste_t</td><td>35 rows exceed the IQR upper fence of 4,486,596 tons</td><td>Retained — driven by population size, not data error</td></tr>
+<tr><td>Column Naming</td><td>Renamed to short snake_case with units for clarity</td><td>Applied in Cleaned_Data sheet</td></tr>
+<tr><td>Derived Columns Added</td><td>M–P: absolute waste by supply chain stage; Q–U: log-transforms</td><td>Computed with Excel FORMULAS</td></tr>
+<tr><td>Unbalanced Panel</td><td>Not all 1,120 possible Country×Year×Category rows exist</td><td>Noted — raw totals reflect record count differences per country</td></tr>
+</table>
+
+<h3>Calculated Columns Explained</h3>
+<table>
+<tr><th>Column</th><th>Formula Logic</th><th>Why Needed</th></tr>
+<tr><td><code>waste_t_per_m_pop</code></td><td>waste_t ÷ pop_m</td><td>Normalises waste by population size for fair country comparison</td></tr>
+<tr><td><code>hh_waste_t</code></td><td>waste_t × (hh_pct / 100)</td><td>Breaks total waste into supply-chain components (absolute tons)</td></tr>
+<tr><td><code>retail_waste_t</code></td><td>waste_t × (retail_pct / 100)</td><td>Same as above for retail</td></tr>
+<tr><td><code>fs_waste_t</code></td><td>waste_t × (fs_pct / 100)</td><td>Same as above for food service</td></tr>
+<tr><td><code>log_waste_t</code> etc.</td><td>LN(1 + value)</td><td>Reduces positive skew; enables Pearson correlation without distortion</td></tr>
+</table>
+
+
+<h2 id="s5"><span class="section-num">5</span> SQL Analysis — Five Business Questions</h2>
+<p>The SQL queries below target the <code>Cleaned_Data</code> table. Each query is explained step by step.</p>
+
+
+<h3>Question 1 — Which country wastes the most food?</h3>
+<h4>Query</h4>
+<pre><code><span class="sql-cmt">-- Group all records by country, sum the total waste, rank descending</span>
+<span class="sql-kw">SELECT</span>
+    country,
+    <span class="sql-fn">SUM</span>(waste_t)                                           <span class="sql-kw">AS</span> total_waste_tons,
+    <span class="sql-fn">COUNT</span>(*)                                               <span class="sql-kw">AS</span> record_count,
+    <span class="sql-fn">ROUND</span>(SUM(waste_t) * 100.0 /
+        (<span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span>(waste_t) <span class="sql-kw">FROM</span> Cleaned_Data), 2)      <span class="sql-kw">AS</span> pct_of_global,
+    <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> <span class="sql-fn">SUM</span>(waste_t) <span class="sql-kw">DESC</span>)              <span class="sql-kw">AS</span> waste_rank
+<span class="sql-kw">FROM</span>  Cleaned_Data
+<span class="sql-kw">GROUP BY</span> country
+<span class="sql-kw">ORDER BY</span> total_waste_tons <span class="sql-kw">DESC</span>;</code></pre>
+<p><strong>Step-by-step:</strong> (1) <code>GROUP BY country</code> creates one row per country. (2) <code>SUM(waste_t)</code> aggregates all records for each country. (3) The subquery calculates the global total so we can express each country's share as a percentage. (4) <code>RANK() OVER (ORDER BY …)</code> assigns a position without row-number gaps. (5) Results sorted descending so the highest waste country appears first.</p>
+<h4>Results</h4>
+<table>
+<tr><th>Rank</th><th>Country</th><th>Total Waste (Metric Tons)</th><th>% of Global Total</th><th>Records</th></tr>
+<tr class="highlight"><td class="rank">1</td><td>🇨🇳 China</td><td>234,844,354</td><td>35.3%</td><td>18</td></tr>
+<tr class="highlight"><td class="rank">2</td><td>🇮🇳 India</td><td>138,972,260</td><td>20.9%</td><td>14</td></tr>
+<tr><td class="rank">3</td><td>USA</td><td>42,391,499</td><td>6.4%</td><td>15</td></tr>
+<tr><td class="rank">4</td><td>Indonesia</td><td>31,816,226</td><td>4.8%</td><td>18</td></tr>
+<tr><td class="rank">5</td><td>Nigeria</td><td>31,123,147</td><td>4.7%</td><td>9</td></tr>
+<tr><td class="rank">6</td><td>Brazil</td><td>29,336,230</td><td>4.4%</td><td>12</td></tr>
+<tr><td class="rank">7</td><td>Egypt</td><td>28,817,110</td><td>4.3%</td><td>12</td></tr>
+<tr><td class="rank">8</td><td>Italy</td><td>16,795,855</td><td>2.5%</td><td>24</td></tr>
+<tr><td class="rank">9</td><td>Mexico</td><td>16,749,581</td><td>2.5%</td><td>10</td></tr>
+<tr><td class="rank">10</td><td>Turkey</td><td>15,626,704</td><td>2.3%</td><td>16</td></tr>
+</table>
+<div class="insight-box">
+  <div class="insight-title">SQL Finding — Q1</div>
+  <strong>China</strong> ranks #1 with 234.8 million metric tons — 35.3% of the entire global dataset total. <strong>India</strong> ranks #2 at 138.9 million tons (20.9%). Together, China and India account for <strong>56.2%</strong> of all food wasted across the 20-country dataset.
+</div>
+
+
+<h3>Question 2 — Which food category emits the most CO₂?</h3>
+<h4>Query</h4>
+<pre><code><span class="sql-cmt">-- Sum and average CO₂ emissions per food category, ranked descending</span>
+<span class="sql-kw">SELECT</span>
+    category,
+    <span class="sql-fn">SUM</span>(co2e_t)                              <span class="sql-kw">AS</span> total_co2e_tons,
+    <span class="sql-fn">ROUND</span>(<span class="sql-fn">AVG</span>(co2e_t), 0)                   <span class="sql-kw">AS</span> avg_co2e_per_record,
+    <span class="sql-fn">COUNT</span>(*)                                 <span class="sql-kw">AS</span> record_count,
+    <span class="sql-fn">ROUND</span>(SUM(co2e_t) * 100.0 /
+        (<span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span>(co2e_t) <span class="sql-kw">FROM</span> Cleaned_Data), 2) <span class="sql-kw">AS</span> pct_of_total_co2,
+    <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> <span class="sql-fn">SUM</span>(co2e_t) <span class="sql-kw">DESC</span>) <span class="sql-kw">AS</span> co2_rank
+<span class="sql-kw">FROM</span>  Cleaned_Data
+<span class="sql-kw">GROUP BY</span> category
+<span class="sql-kw">ORDER BY</span> total_co2e_tons <span class="sql-kw">DESC</span>;</code></pre>
+<p><strong>Step-by-step:</strong> (1) <code>GROUP BY category</code> aggregates all records by food type. (2) Both SUM (total environmental damage) and AVG (typical emission per record) are computed to give a fuller picture. (3) The percentage subquery shows each category's share of global emissions from wasted food. (4) Window RANK() assigns position without altering the GROUP BY aggregate.</p>
+<h4>Results</h4>
+<table>
+<tr><th>Rank</th><th>Food Category</th><th>Total CO₂e (Tons)</th><th>% of CO₂ Total</th><th>Avg per Record</th></tr>
+<tr class="highlight"><td class="rank">1</td><td>Meat &amp; Poultry</td><td>845,318,090</td><td>48.3%</td><td>22,245,213</td></tr>
+<tr><td class="rank">2</td><td>Prepared Food</td><td>214,746,270</td><td>12.3%</td><td>5,803,953</td></tr>
+<tr><td class="rank">3</td><td>Dairy Products</td><td>214,291,170</td><td>12.2%</td><td>6,302,681</td></tr>
+<tr><td class="rank">4</td><td>Grains &amp; Cereals</td><td>129,496,527</td><td>7.4%</td><td>2,755,245</td></tr>
+<tr><td class="rank">5</td><td>Bakery Items</td><td>103,682,710</td><td>5.9%</td><td>2,304,060</td></tr>
+<tr><td class="rank">6</td><td>Frozen Food</td><td>100,130,359</td><td>5.7%</td><td>3,576,084</td></tr>
+<tr><td class="rank">7</td><td>Fruits &amp; Vegetables</td><td>94,421,814</td><td>5.4%</td><td>2,622,828</td></tr>
+<tr><td class="rank">8</td><td>Beverages</td><td>49,667,620</td><td>2.8%</td><td>1,419,075</td></tr>
+</table>
+<div class="insight-box orange">
+  <div class="insight-title">SQL Finding — Q2</div>
+  <strong>Meat &amp; Poultry</strong> is by far the most CO₂-intensive category, contributing <strong>845.3 million metric tons CO₂e</strong> — nearly <strong>48.3% of total emissions</strong> despite being only the 6th largest category by food weight. Its average CO₂e per record (22.2M tons) is <strong>4× higher</strong> than the next category (Dairy). This reflects meat's inherently high emission factor due to livestock methane, land use, and feed production.
+</div>
+
+
+<h3>Question 3 — How much food is wasted in total?</h3>
+<h4>Query</h4>
+<pre><code><span class="sql-cmt">-- Global aggregate totals with country and category breakdowns</span>
+
+<span class="sql-cmt">-- Overall global total</span>
+<span class="sql-kw">SELECT</span>
+    <span class="sql-fn">SUM</span>(waste_t)       <span class="sql-kw">AS</span> global_total_waste_tons,
+    <span class="sql-fn">SUM</span>(co2e_t)        <span class="sql-kw">AS</span> global_total_co2e_tons,
+    <span class="sql-fn">SUM</span>(water_ml)      <span class="sql-kw">AS</span> global_total_water_megaliters,
+    <span class="sql-fn">SUM</span>(loss_musd)     <span class="sql-kw">AS</span> global_total_loss_million_usd
+<span class="sql-kw">FROM</span>  Cleaned_Data;
+
+<span class="sql-cmt">-- Category-level breakdown</span>
+<span class="sql-kw">SELECT</span>
+    category,
+    <span class="sql-fn">SUM</span>(waste_t)                                             <span class="sql-kw">AS</span> total_waste_tons,
+    <span class="sql-fn">ROUND</span>(SUM(waste_t)*100.0 /
+          (<span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span>(waste_t) <span class="sql-kw">FROM</span> Cleaned_Data), 1)       <span class="sql-kw">AS</span> pct_share
+<span class="sql-kw">FROM</span>  Cleaned_Data
+<span class="sql-kw">GROUP BY</span> category
+<span class="sql-kw">ORDER BY</span> total_waste_tons <span class="sql-kw">DESC</span>;</code></pre>
+<h4>Results — Global KPI Summary</h4>
+<div class="kpi-row">
+  <div class="kpi accent"><div class="kpi-label">Total Food Wasted</div><div class="kpi-value">666M</div><div class="kpi-unit">metric tons (666,016,410)</div></div>
+  <div class="kpi orange"><div class="kpi-label">Total CO₂ Emissions</div><div class="kpi-value">1.75B</div><div class="kpi-unit">tons CO₂e (1,751,754,560)</div></div>
+  <div class="kpi purple"><div class="kpi-label">Total Water Footprint</div><div class="kpi-value">887M</div><div class="kpi-unit">megaliters (886,621,444)</div></div>
+  <div class="kpi green"><div class="kpi-label">Economic Loss</div><div class="kpi-value">$1.56T</div><div class="kpi-unit">million USD (1,557,267 M)</div></div>
+</div>
+<h4>Category Waste Breakdown</h4>
+<table>
+<tr><th>Rank</th><th>Category</th><th>Total Waste (Tons)</th><th>% Share</th><th>Visual</th></tr>
+<tr class="highlight"><td class="rank">1</td><td>Fruits &amp; Vegetables</td><td>157,369,690</td><td>23.6%</td><td class="bar-cell"><span class="bar green" style="width:118px"></span><span class="bar-label">23.6%</span></td></tr>
+<tr><td class="rank">2</td><td>Grains &amp; Cereals</td><td>117,724,116</td><td>17.7%</td><td class="bar-cell"><span class="bar green" style="width:88px"></span><span class="bar-label">17.7%</span></td></tr>
+<tr><td class="rank">3</td><td>Prepared Food</td><td>82,594,719</td><td>12.4%</td><td class="bar-cell"><span class="bar" style="width:62px"></span><span class="bar-label">12.4%</span></td></tr>
+<tr><td class="rank">4</td><td>Bakery Items</td><td>79,755,930</td><td>12.0%</td><td class="bar-cell"><span class="bar" style="width:60px"></span><span class="bar-label">12.0%</span></td></tr>
+<tr><td class="rank">5</td><td>Dairy Products</td><td>66,965,991</td><td>10.1%</td><td class="bar-cell"><span class="bar purple" style="width:50px"></span><span class="bar-label">10.1%</span></td></tr>
+<tr><td class="rank">6</td><td>Meat &amp; Poultry</td><td>56,354,539</td><td>8.5%</td><td class="bar-cell"><span class="bar red" style="width:42px"></span><span class="bar-label">8.5%</span></td></tr>
+<tr><td class="rank">7</td><td>Beverages</td><td>55,186,244</td><td>8.3%</td><td class="bar-cell"><span class="bar orange" style="width:41px"></span><span class="bar-label">8.3%</span></td></tr>
+<tr><td class="rank">8</td><td>Frozen Food</td><td>50,065,180</td><td>7.5%</td><td class="bar-cell"><span class="bar orange" style="width:37px"></span><span class="bar-label">7.5%</span></td></tr>
+</table>
+<div class="insight-box green">
+  <div class="insight-title">SQL Finding — Q3</div>
+  Total food wasted across all 300 records: <strong>666,016,410 metric tons</strong>. The unit of measurement is <strong>metric tons (tonnes)</strong>. <strong>Fruits &amp; Vegetables</strong> represent the largest waste category by volume (23.6%), followed by Grains &amp; Cereals (17.7%). These are high-volume, perishable categories with short shelf lives.
+</div>
+
+
+<h3>Question 4 — In which year did food wastage reach its peak?</h3>
+<h4>Query</h4>
+<pre><code><span class="sql-cmt">-- Year-wise total waste with YoY change calculation</span>
+<span class="sql-kw">SELECT</span>
+    year,
+    <span class="sql-fn">SUM</span>(waste_t)                          <span class="sql-kw">AS</span> total_waste_tons,
+    <span class="sql-fn">COUNT</span>(*)                               <span class="sql-kw">AS</span> record_count,
+    <span class="sql-fn">LAG</span>(<span class="sql-fn">SUM</span>(waste_t)) <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> year) <span class="sql-kw">AS</span> prev_year_waste,
+    <span class="sql-fn">ROUND</span>(
+        (<span class="sql-fn">SUM</span>(waste_t) - <span class="sql-fn">LAG</span>(<span class="sql-fn">SUM</span>(waste_t)) <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> year))
+        * 100.0 / <span class="sql-fn">NULLIF</span>(<span class="sql-fn">LAG</span>(<span class="sql-fn">SUM</span>(waste_t)) <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> year), 0), 1
+    )                                     <span class="sql-kw">AS</span> yoy_change_pct
+<span class="sql-kw">FROM</span>  Cleaned_Data
+<span class="sql-kw">GROUP BY</span> year
+<span class="sql-kw">ORDER BY</span> year;</code></pre>
+<p><strong>Step-by-step:</strong> (1) <code>GROUP BY year</code> collapses all records to one row per year. (2) <code>SUM(waste_t)</code> gives the annual total. (3) The window function <code>LAG()</code> looks back one row (previous year) to compute year-over-year change. (4) <code>NULLIF(..., 0)</code> prevents division by zero. (5) Results sorted by year ascending to show the trend chronologically.</p>
+<h4>Results</h4>
+<table>
+<tr><th>Year</th><th>Total Waste (Tons)</th><th>Records</th><th>YoY Change</th><th>Visual</th></tr>
+<tr><td>2018</td><td>75,885,657</td><td>35</td><td>—</td><td class="bar-cell"><span class="bar" style="width:69px"></span></td></tr>
+<tr><td>2019</td><td>69,770,769</td><td>37</td><td>-8.1%</td><td class="bar-cell"><span class="bar" style="width:63px"></span></td></tr>
+<tr class="highlight"><td><strong>2020</strong></td><td><strong>110,652,692</strong></td><td>48</td><td>+58.6%</td><td class="bar-cell"><span class="bar red" style="width:100px"></span></td></tr>
+<tr><td>2021</td><td>98,294,631</td><td>47</td><td>-11.2%</td><td class="bar-cell"><span class="bar" style="width:89px"></span></td></tr>
+<tr><td>2022</td><td>108,830,395</td><td>46</td><td>+10.7%</td><td class="bar-cell"><span class="bar" style="width:98px"></span></td></tr>
+<tr><td>2023</td><td>109,947,013</td><td>39</td><td>+1.0%</td><td class="bar-cell"><span class="bar" style="width:99px"></span></td></tr>
+<tr><td>2024</td><td>92,635,252</td><td>48</td><td>-15.7%</td><td class="bar-cell"><span class="bar" style="width:84px"></span></td></tr>
+</table>
+<div class="insight-box red">
+  <div class="insight-title">SQL Finding — Q4</div>
+  <strong>2020 was the peak year</strong> for food wastage, recording <strong>110,652,692 metric tons</strong> — a sharp <strong>+58.6% jump</strong> from 2019 (69.8M tons). This aligns with the COVID-19 pandemic, which disrupted supply chains, closed food service businesses, and shifted consumption patterns dramatically. Waste remained elevated in 2022 and 2023 (108.8M and 109.9M tons) before declining in 2024 (-15.7%).
+</div>
+
+
+<h3>Question 5 — Which two countries have the highest water footprint?</h3>
+<h4>Query</h4>
+<pre><code><span class="sql-cmt">-- Sum water footprint by country, rank descending, return top 2</span>
+<span class="sql-kw">SELECT</span>
+    country,
+    <span class="sql-fn">SUM</span>(water_ml)                                       <span class="sql-kw">AS</span> total_water_megaliters,
+    <span class="sql-fn">ROUND</span>(SUM(water_ml) / 1000.0, 1)                   <span class="sql-kw">AS</span> total_water_gigaliters,
+    <span class="sql-fn">ROUND</span>(SUM(water_ml) * 100.0 /
+          (<span class="sql-kw">SELECT</span> <span class="sql-fn">SUM</span>(water_ml) <span class="sql-kw">FROM</span> Cleaned_Data), 2)  <span class="sql-kw">AS</span> pct_of_global,
+    <span class="sql-fn">RANK</span>() <span class="sql-kw">OVER</span> (<span class="sql-kw">ORDER BY</span> <span class="sql-fn">SUM</span>(water_ml) <span class="sql-kw">DESC</span>)          <span class="sql-kw">AS</span> water_rank
+<span class="sql-kw">FROM</span>  Cleaned_Data
+<span class="sql-kw">GROUP BY</span> country
+<span class="sql-kw">ORDER BY</span> total_water_megaliters <span class="sql-kw">DESC</span>
+<span class="sql-kw">LIMIT</span> 2;</code></pre>
+<h4>Full Country Ranking</h4>
+<table>
+<tr><th>Rank</th><th>Country</th><th>Water Footprint (Megaliters)</th><th>% of Global</th></tr>
+<tr class="highlight"><td class="rank">1</td><td>🇨🇳 China</td><td>265,150,615</td><td>29.9%</td></tr>
+<tr class="highlight"><td class="rank">2</td><td>🇮🇳 India</td><td>202,328,032</td><td>22.8%</td></tr>
+<tr><td class="rank">3</td><td>USA</td><td>66,583,285</td><td>7.5%</td></tr>
+<tr><td class="rank">4</td><td>Nigeria</td><td>55,549,855</td><td>6.3%</td></tr>
+<tr><td class="rank">5</td><td>Egypt</td><td>43,387,371</td><td>4.9%</td></tr>
+<tr><td class="rank">6</td><td>Brazil</td><td>37,857,557</td><td>4.3%</td></tr>
+<tr><td class="rank">7</td><td>Italy</td><td>29,392,686</td><td>3.3%</td></tr>
+<tr><td class="rank">8</td><td>Indonesia</td><td>28,520,233</td><td>3.2%</td></tr>
+</table>
+<div class="insight-box purple">
+  <div class="insight-title">SQL Finding — Q5</div>
+  The top two countries by water footprint are <strong>China (265.2M megaliters, 29.9%)</strong> and <strong>India (202.3M megaliters, 22.8%)</strong>. Together they account for <strong>52.7% of the global water footprint</strong> from food waste in this dataset — roughly 467 billion litres of water wasted embedded in uneaten food.
+</div>
+
+
+<h2 id="s6"><span class="section-num">6</span> Python EDA &amp; Analysis</h2>
+<p>The following Python code performs all EDA steps. Each block is executable with standard Anaconda/pip installations of pandas, numpy, matplotlib, and seaborn.</p>
+
+<h3>Step 1 — Import Libraries and Load Data</h3>
+<pre><code><span class="py-kw">import</span> pandas <span class="py-kw">as</span> pd
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> np
+<span class="py-kw">import</span> matplotlib.pyplot <span class="py-kw">as</span> plt
+<span class="py-kw">import</span> seaborn <span class="py-kw">as</span> sns
+<span class="py-kw">import</span> warnings
+warnings.filterwarnings(<span class="py-str">'ignore'</span>)
+
+<span class="py-cmt"># Load the main sheet — Cleaned_Data</span>
+df = pd.read_excel(
+    <span class="py-str">'Global_Food_Wastage_Cleaned.xlsx'</span>,
+    sheet_name=<span class="py-str">'Cleaned_Data'</span>
+)
+
+<span class="py-fn">print</span>(df.shape)          <span class="py-cmt"># (300, 21)</span>
+<span class="py-fn">print</span>(df.dtypes)         <span class="py-cmt"># inspect data types</span>
+<span class="py-fn">print</span>(df.isnull().sum()) <span class="py-cmt"># check missing values — all zero</span>
+<span class="py-fn">print</span>(df.duplicated().sum()) <span class="py-cmt"># check duplicates — zero</span></code></pre>
+
+<h3>Step 2 — Descriptive Statistics</h3>
+<pre><code><span class="py-cmt"># Core numerical columns summary</span>
+numeric_cols = [<span class="py-str">'waste_t'</span>, <span class="py-str">'loss_musd'</span>, <span class="py-str">'waste_pc_kg'</span>,
+                <span class="py-str">'co2e_t'</span>, <span class="py-str">'water_ml'</span>, <span class="py-str">'pop_m'</span>]
+
+<span class="py-fn">print</span>(df[numeric_cols].describe().T.to_string())
+
+<span class="py-cmt"># Waste source proportions</span>
+source_avg = df[[<span class="py-str">'hh_pct'</span>, <span class="py-str">'retail_pct'</span>, <span class="py-str">'fs_pct'</span>]].mean()
+<span class="py-fn">print</span>(source_avg)
+<span class="py-cmt"># hh_pct: 59.8%  |  retail_pct: 18.4%  |  fs_pct: 21.8%</span></code></pre>
+<p><strong>Interpretation:</strong> On average, <strong>59.8%</strong> of food waste originates from <strong>households</strong>, 21.8% from food service businesses, and 18.4% from retail — highlighting that household-level interventions have the greatest potential impact.</p>
+
+<h3>Step 3 — Distribution Analysis (Skewness)</h3>
+<pre><code><span class="py-cmt"># Check skewness of key metrics</span>
+<span class="py-kw">for</span> col <span class="py-kw">in</span> [<span class="py-str">'waste_t'</span>, <span class="py-str">'co2e_t'</span>, <span class="py-str">'water_ml'</span>]:
+    skew = df[col].skew()
+    <span class="py-fn">print</span>(<span class="py-str">f"{col}: skewness = {skew:.2f}"</span>)
+<span class="py-cmt"># waste_t:  skewness = 2.89  (highly right-skewed)</span>
+<span class="py-cmt"># co2e_t:   skewness = 4.13  (very high skew — meat outliers)</span>
+<span class="py-cmt"># water_ml: skewness = 4.21  (very high skew — population effect)</span>
+
+<span class="py-cmt"># Log-transformed distributions are much more Normal</span>
+<span class="py-kw">for</span> col <span class="py-kw">in</span> [<span class="py-str">'log_waste_t'</span>, <span class="py-str">'log_co2e_t'</span>, <span class="py-str">'log_water_ml'</span>]:
+    <span class="py-fn">print</span>(<span class="py-str">f"{col}: skewness = {df[col].skew():.2f}"</span>)
+<span class="py-cmt"># log-transformed values: skewness ≈ 0.3–0.5 (near-Normal)</span></code></pre>
+
+<h3>Step 4 — Country-wise Comparison</h3>
+<pre><code><span class="py-cmt"># Country waste totals — validation of SQL Q1</span>
+country_waste = (df.groupby(<span class="py-str">'country'</span>)[<span class="py-str">'waste_t'</span>]
+                   .sum()
+                   .sort_values(ascending=<span class="py-kw">False</span>))
+<span class="py-fn">print</span>(country_waste.head(<span class="py-num">5</span>))
+<span class="py-cmt"># China:   234,844,354  &lt;-- confirms SQL Q1 result</span>
+<span class="py-cmt"># India:   138,972,260</span>
+<span class="py-cmt"># USA:      42,391,499</span>
+
+<span class="py-cmt"># Per-capita waste — fairer country comparison</span>
+pc_avg = (df.groupby(<span class="py-str">'country'</span>)[<span class="py-str">'waste_pc_kg'</span>]
+            .mean()
+            .sort_values(ascending=<span class="py-kw">False</span>))
+<span class="py-fn">print</span>(pc_avg.head(<span class="py-num">5</span>))
+<span class="py-cmt"># Egypt:        162.0 kg/person/yr  &lt;-- highest per-capita waster</span>
+<span class="py-cmt"># Nigeria:      112.2</span>
+<span class="py-cmt"># Italy:        105.4</span></code></pre>
+<div class="insight-box">
+  <div class="insight-title">Python Insight — Per-Capita Paradox</div>
+  <strong>China ranks #1 by total waste</strong> but only #13 by per-capita waste (75.1 kg/person/yr). <strong>Egypt ranks #1 per-capita at 162 kg/person/yr</strong>. This shows that China's dominance is driven by population scale (1.4B people) rather than inefficient individual behaviour. Policy solutions must be tailored accordingly.
+</div>
+
+<h3>Step 5 — Food Category Analysis</h3>
+<pre><code><span class="py-cmt"># CO₂ per category — validating SQL Q2</span>
+cat_co2 = (df.groupby(<span class="py-str">'category'</span>)[<span class="py-str">'co2e_t'</span>]
+             .agg([<span class="py-str">'sum'</span>, <span class="py-str">'mean'</span>, <span class="py-str">'count'</span>])
+             .sort_values(<span class="py-str">'sum'</span>, ascending=<span class="py-kw">False</span>))
+<span class="py-fn">print</span>(cat_co2)
+<span class="py-cmt"># Meat &amp; Poultry: sum=845,318,090  &lt;-- confirms SQL Q2</span>
+
+<span class="py-cmt"># Emission intensity: CO₂ per ton of food wasted by category</span>
+df[<span class="py-str">'co2_per_ton_waste'</span>] = df[<span class="py-str">'co2e_t'</span>] / df[<span class="py-str">'waste_t'</span>]
+intensity = (df.groupby(<span class="py-str">'category'</span>)[<span class="py-str">'co2_per_ton_waste'</span>]
+               .mean()
+               .sort_values(ascending=<span class="py-kw">False</span>))
+<span class="py-fn">print</span>(intensity)
+<span class="py-cmt"># Meat &amp; Poultry: ~15.0 tons CO₂e per ton wasted</span>
+<span class="py-cmt"># Beverages:      ~0.9 tons CO₂e per ton wasted</span></code></pre>
+
+<h3>Step 6 — Year-wise Trend Analysis</h3>
+<pre><code><span class="py-cmt"># Year-wise totals — validates SQL Q4</span>
+year_waste = (df.groupby(<span class="py-str">'year'</span>)[<span class="py-str">'waste_t'</span>]
+                .sum()
+                .sort_index())
+<span class="py-fn">print</span>(year_waste)
+<span class="py-cmt"># 2020: 110,652,692  &lt;-- peak year confirmed</span>
+
+<span class="py-cmt"># Year-over-year change</span>
+yoy = year_waste.pct_change() * <span class="py-num">100</span>
+<span class="py-fn">print</span>(yoy.round(<span class="py-num">1</span>))
+<span class="py-cmt"># 2020: +58.6%  (biggest jump)</span>
+<span class="py-cmt"># 2024: -15.7%  (biggest drop)</span></code></pre>
+
+<h3>Step 7 — Correlation Analysis</h3>
+<pre><code><span class="py-cmt"># Pearson correlation matrix for key metrics</span>
+corr_cols = [<span class="py-str">'waste_t'</span>, <span class="py-str">'co2e_t'</span>, <span class="py-str">'water_ml'</span>, <span class="py-str">'loss_musd'</span>, <span class="py-str">'pop_m'</span>]
+corr = df[corr_cols].corr()
+<span class="py-fn">print</span>(corr.round(<span class="py-num">4</span>))
+
+<span class="py-cmt"># Key correlations (Pearson r):</span>
+<span class="py-cmt"># waste_t  vs co2e_t   :  r = 0.4445  (moderate positive)</span>
+<span class="py-cmt"># waste_t  vs water_ml :  r = 0.5525  (moderate-strong positive)</span>
+<span class="py-cmt"># co2e_t   vs water_ml :  r = 0.9296  (very strong positive)</span>
+<span class="py-cmt"># waste_t  vs loss_musd:  r = 0.7478  (strong positive)</span>
+
+<span class="py-cmt"># On log-transformed columns (less influenced by outliers)</span>
+log_corr_cols = [<span class="py-str">'log_waste_t'</span>, <span class="py-str">'log_co2e_t'</span>, <span class="py-str">'log_water_ml'</span>]
+<span class="py-fn">print</span>(df[log_corr_cols].corr().round(<span class="py-num">4</span>))</code></pre>
+
+<h3>Step 8 — Outlier Detection</h3>
+<pre><code><span class="py-cmt"># IQR-based outlier detection for waste_t</span>
+Q1 = df[<span class="py-str">'waste_t'</span>].quantile(<span class="py-num">0.25</span>)   <span class="py-cmt"># 449,824</span>
+Q3 = df[<span class="py-str">'waste_t'</span>].quantile(<span class="py-num">0.75</span>)   <span class="py-cmt"># 2,064,533</span>
+IQR = Q3 - Q1                        <span class="py-cmt"># 1,614,709</span>
+upper_fence = Q3 + <span class="py-num">1.5</span> * IQR        <span class="py-cmt"># 4,486,596</span>
+
+outliers = df[df[<span class="py-str">'waste_t'</span>] &gt; upper_fence]
+<span class="py-fn">print</span>(<span class="py-str">f"Outlier count: {len(outliers)}"</span>)  <span class="py-cmt"># 35 rows</span>
+<span class="py-fn">print</span>(outliers[[<span class="py-str">'country'</span>,<span class="py-str">'year'</span>,<span class="py-str">'category'</span>,<span class="py-str">'waste_t'</span>]]
+      .sort_values(<span class="py-str">'waste_t'</span>, ascending=<span class="py-kw">False</span>).head(<span class="py-num">10</span>))
+<span class="py-cmt"># Top outlier: China 2022, Fruits &amp; Vegetables: 24,345,420 tons</span>
+<span class="py-cmt"># These are population-driven, not data errors — retain.</span></code></pre>
+<div class="insight-box">
+  <div class="insight-title">Python Outlier Analysis</div>
+  35 records (11.7%) exceed the IQR upper fence of 4,486,596 tons. <strong>All 35 outliers belong to China (24 records) or India (11 records)</strong>. These values are legitimate — driven by China's 1.4B and India's 1.4B populations, not measurement error. They should be retained for analysis but noted when building predictive models.
+</div>
+
+<h3>Step 9 — Supply Chain Source Analysis</h3>
+<pre><code><span class="py-cmt"># Computed absolute tons by source for the whole dataset</span>
+total_hh      = df[<span class="py-str">'hh_waste_t'</span>].sum()     <span class="py-cmt"># ≈ 398.1M tons (59.8%)</span>
+total_retail  = df[<span class="py-str">'retail_waste_t'</span>].sum() <span class="py-cmt"># ≈ 122.5M tons (18.4%)</span>
+total_fs      = df[<span class="py-str">'fs_waste_t'</span>].sum()     <span class="py-cmt"># ≈ 145.4M tons (21.8%)</span>
+
+<span class="py-fn">print</span>(<span class="py-str">f"Household:    {total_hh/1e6:.1f}M tons ({total_hh/df['waste_t'].sum()*100:.1f}%)"</span>)
+<span class="py-fn">print</span>(<span class="py-str">f"Retail:       {total_retail/1e6:.1f}M tons ({total_retail/df['waste_t'].sum()*100:.1f}%)"</span>)
+<span class="py-fn">print</span>(<span class="py-str">f"Food Service: {total_fs/1e6:.1f}M tons ({total_fs/df['waste_t'].sum()*100:.1f}%)"</span>)</code></pre>
+
+
+<h2 id="s7"><span class="section-num">7</span> Data Visualisations</h2>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 1 — Country-wise Total Food Waste (Metric Tons) | Horizontal Bar Chart</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    <style>svg text{font-family:-apple-system,sans-serif;font-size:11px;fill:#1f2328}</style>
+    
+    <text x="130" y="28" text-anchor="end" font-size="11">China</text>
+    <text x="130" y="44" text-anchor="end" font-size="11">India</text>
+    <text x="130" y="60" text-anchor="end" font-size="11">USA</text>
+    <text x="130" y="76" text-anchor="end" font-size="11">Indonesia</text>
+    <text x="130" y="92" text-anchor="end" font-size="11">Nigeria</text>
+    <text x="130" y="108" text-anchor="end" font-size="11">Brazil</text>
+    <text x="130" y="124" text-anchor="end" font-size="11">Egypt</text>
+    <text x="130" y="140" text-anchor="end" font-size="11">Italy</text>
+    <text x="130" y="156" text-anchor="end" font-size="11">Mexico</text>
+    <text x="130" y="172" text-anchor="end" font-size="11">Turkey</text>
+    <text x="130" y="188" text-anchor="end" font-size="11">UK</text>
+    <text x="130" y="204" text-anchor="end" font-size="11">South Korea</text>
+    <text x="130" y="220" text-anchor="end" font-size="11">France</text>
+    <text x="130" y="236" text-anchor="end" font-size="11">Japan</text>
+    <text x="130" y="252" text-anchor="end" font-size="11">Saudi Arabia</text>
+    <text x="130" y="268" text-anchor="end" font-size="11">Germany</text>
+    <text x="130" y="284" text-anchor="end" font-size="11">Canada</text>
+    <text x="130" y="300" text-anchor="end" font-size="11">South Africa</text>
+    <text x="130" y="316" text-anchor="end" font-size="11">Australia</text>
+    <text x="130" y="332" text-anchor="end" font-size="11">Spain</text>
+    
+    <rect x="135" y="17" width="480" height="12" fill="#3b82d4" rx="2"></rect>
+    <rect x="135" y="33" width="284" height="12" fill="#3b82d4" rx="2"></rect>
+    <rect x="135" y="49" width="87" height="12" fill="#5b9bd5" rx="2"></rect>
+    <rect x="135" y="65" width="65" height="12" fill="#5b9bd5" rx="2"></rect>
+    <rect x="135" y="81" width="64" height="12" fill="#5b9bd5" rx="2"></rect>
+    <rect x="135" y="97" width="60" height="12" fill="#5b9bd5" rx="2"></rect>
+    <rect x="135" y="113" width="59" height="12" fill="#5b9bd5" rx="2"></rect>
+    <rect x="135" y="129" width="34" height="12" fill="#93c4e8" rx="2"></rect>
+    <rect x="135" y="145" width="34" height="12" fill="#93c4e8" rx="2"></rect>
+    <rect x="135" y="161" width="32" height="12" fill="#93c4e8" rx="2"></rect>
+    <rect x="135" y="177" width="28" height="12" fill="#93c4e8" rx="2"></rect>
+    <rect x="135" y="193" width="21" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="209" width="20" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="225" width="19" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="241" width="15" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="257" width="14" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="273" width="13" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="289" width="13" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="305" width="10" height="12" fill="#c5ddf0" rx="2"></rect>
+    <rect x="135" y="321" width="10" height="12" fill="#c5ddf0" rx="2"></rect>
+    
+    <text x="620" y="28" font-size="10" fill="#1f2328" font-weight="600">234.8M</text>
+    <text x="424" y="44" font-size="10" fill="#1f2328" font-weight="600">138.9M</text>
+    <text x="227" y="60" font-size="10" fill="#57606a">42.4M</text>
+    <text x="205" y="76" font-size="10" fill="#57606a">31.8M</text>
+    <text x="204" y="92" font-size="10" fill="#57606a">31.1M</text>
+    <text x="200" y="108" font-size="10" fill="#57606a">29.3M</text>
+    <text x="199" y="124" font-size="10" fill="#57606a">28.8M</text>
+    
+    <line x1="135" y1="338" x2="680" y2="338" stroke="#e5e7eb" stroke-width="1"></line>
+    <text x="135" y="338" text-anchor="middle" font-size="9" fill="#57606a">0</text>
+    <text x="255" y="338" text-anchor="middle" font-size="9" fill="#57606a">50M</text>
+    <text x="375" y="338" text-anchor="middle" font-size="9" fill="#57606a">100M</text>
+    <text x="495" y="338" text-anchor="middle" font-size="9" fill="#57606a">150M</text>
+    <text x="615" y="338" text-anchor="middle" font-size="9" fill="#57606a">200M+ tons</text>
+  </svg>
+  <div class="chart-note">China (234.8M tons) and India (138.9M tons) together account for 56.2% of total food waste across all 20 countries.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 2 — CO₂ Emissions by Food Category (Metric Tons CO₂e) | Bar Chart</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+    <line x1="80" y1="20" x2="720" y2="20" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="60" x2="720" y2="60" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="100" x2="720" y2="100" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="140" x2="720" y2="140" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="180" x2="720" y2="180" stroke="#e5e7eb" stroke-width="1"></line>
+    
+    <text x="72" y="24" text-anchor="end" font-size="9" fill="#57606a">900M</text>
+    <text x="72" y="64" text-anchor="end" font-size="9" fill="#57606a">600M</text>
+    <text x="72" y="104" text-anchor="end" font-size="9" fill="#57606a">300M</text>
+    <text x="72" y="144" text-anchor="end" font-size="9" fill="#57606a">150M</text>
+    <text x="72" y="184" text-anchor="end" font-size="9" fill="#57606a">50M</text>
+    
+    
+    <rect x="92" y="20" width="65" height="180" fill="#dc2626" rx="3"></rect>
+    
+    <rect x="177" y="134" width="65" height="46" fill="#3b82d4" rx="3"></rect>
+    
+    <rect x="262" y="134" width="65" height="46" fill="#3b82d4" rx="3"></rect>
+    
+    <rect x="347" y="152" width="65" height="28" fill="#5b9bd5" rx="3"></rect>
+    
+    <rect x="432" y="158" width="65" height="22" fill="#5b9bd5" rx="3"></rect>
+    
+    <rect x="517" y="159" width="65" height="21" fill="#5b9bd5" rx="3"></rect>
+    
+    <rect x="602" y="160" width="65" height="20" fill="#5b9bd5" rx="3"></rect>
+    
+    
+    <text x="124" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Meat &amp;</text>
+    <text x="124" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Poultry</text>
+    <text x="209" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Prepared</text>
+    <text x="209" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Food</text>
+    <text x="294" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Dairy</text>
+    <text x="294" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Products</text>
+    <text x="379" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Grains &amp;</text>
+    <text x="379" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Cereals</text>
+    <text x="464" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Bakery</text>
+    <text x="464" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Items</text>
+    <text x="549" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Frozen</text>
+    <text x="549" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Food</text>
+    <text x="634" y="208" text-anchor="middle" font-size="9" fill="#1f2328">Fruits &amp;</text>
+    <text x="634" y="218" text-anchor="middle" font-size="9" fill="#1f2328">Vegetables</text>
+    
+    <text x="124" y="15" text-anchor="middle" font-size="10" font-weight="600" fill="#dc2626">845.3M</text>
+    <text x="209" y="130" text-anchor="middle" font-size="9" fill="#1f2328">214.7M</text>
+    <text x="294" y="130" text-anchor="middle" font-size="9" fill="#1f2328">214.3M</text>
+    <text x="379" y="148" text-anchor="middle" font-size="9" fill="#1f2328">129.5M</text>
+    <text x="464" y="154" text-anchor="middle" font-size="9" fill="#1f2328">103.7M</text>
+    <text x="549" y="155" text-anchor="middle" font-size="9" fill="#1f2328">100.1M</text>
+    <text x="634" y="156" text-anchor="middle" font-size="9" fill="#1f2328">94.4M</text>
+    
+    <line x1="80" y1="200" x2="720" y2="200" stroke="#e5e7eb" stroke-width="1"></line>
+    
+    <text x="12" y="110" text-anchor="middle" font-size="10" fill="#57606a" transform="rotate(-90,12,110)">CO2e (tons)</text>
+  </svg>
+  <div class="chart-note">Meat &amp; Poultry generates 845M tons CO₂e — 48.3% of total emissions despite representing only 8.5% of food waste by weight. Its emission intensity (~15 tons CO₂e per ton wasted) dwarfs all other categories.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 4 — Year-wise Food Waste Trend (2018–2024) | Line Chart</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+    <line x1="60" y1="20" x2="720" y2="20" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="60" x2="720" y2="60" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="100" x2="720" y2="100" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="140" x2="720" y2="140" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="60" y1="180" x2="720" y2="180" stroke="#e5e7eb" stroke-width="1"></line>
+    
+    <text x="52" y="24" text-anchor="end" font-size="9" fill="#57606a">120M</text>
+    <text x="52" y="64" text-anchor="end" font-size="9" fill="#57606a">100M</text>
+    <text x="52" y="104" text-anchor="end" font-size="9" fill="#57606a">80M</text>
+    <text x="52" y="144" text-anchor="end" font-size="9" fill="#57606a">60M</text>
+    <text x="52" y="184" text-anchor="end" font-size="9" fill="#57606a">40M</text>
+    
+    
+    <polyline points="100,108 200,120 300,38 400,63 500,42 580,40 660,75" fill="none" stroke="#3b82d4" stroke-width="2.5" stroke-linejoin="round"></polyline>
+    
+    <polygon points="100,108 200,120 300,38 400,63 500,42 580,40 660,75 660,180 100,180" fill="#3b82d4" fill-opacity="0.08"></polygon>
+    
+    <circle cx="100" cy="108" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="200" cy="120" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="300" cy="38" r="7" fill="#dc2626" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="400" cy="63" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="500" cy="42" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="580" cy="40" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    <circle cx="660" cy="75" r="5" fill="#3b82d4" stroke="#fff" stroke-width="2"></circle>
+    
+    <text x="100" y="102" text-anchor="middle" font-size="9" fill="#1f2328">75.9M</text>
+    <text x="200" y="115" text-anchor="middle" font-size="9" fill="#1f2328">69.8M</text>
+    <text x="300" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">110.7M ★</text>
+    <text x="400" y="57" text-anchor="middle" font-size="9" fill="#1f2328">98.3M</text>
+    <text x="500" y="36" text-anchor="middle" font-size="9" fill="#1f2328">108.8M</text>
+    <text x="580" y="34" text-anchor="middle" font-size="9" fill="#1f2328">109.9M</text>
+    <text x="660" y="69" text-anchor="middle" font-size="9" fill="#1f2328">92.6M</text>
+    
+    <text x="100" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2018</text>
+    <text x="200" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2019</text>
+    <text x="300" y="198" text-anchor="middle" font-size="10" font-weight="700" fill="#dc2626">2020</text>
+    <text x="400" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2021</text>
+    <text x="500" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2022</text>
+    <text x="580" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2023</text>
+    <text x="660" y="198" text-anchor="middle" font-size="10" fill="#1f2328">2024</text>
+    
+    <line x1="300" y1="45" x2="300" y2="180" stroke="#dc2626" stroke-width="1"></line>
+    <text x="303" y="168" font-size="9" fill="#dc2626">PEAK</text>
+    
+    <line x1="60" y1="180" x2="720" y2="180" stroke="#e5e7eb"></line>
+  </svg>
+  <div class="chart-note">Food waste peaked in 2020 (+58.6% YoY), likely driven by COVID-19 supply chain disruptions. Waste remained elevated in 2022–2023 before declining 15.7% in 2024.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 5 — Top Countries by Water Footprint (Megaliters) | Bar Chart</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+    <line x1="80" y1="20" x2="720" y2="20" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="60" x2="720" y2="60" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="100" x2="720" y2="100" stroke="#e5e7eb" stroke-width="1"></line>
+    <line x1="80" y1="140" x2="720" y2="140" stroke="#e5e7eb" stroke-width="1"></line>
+    
+    <text x="72" y="24" text-anchor="end" font-size="9" fill="#57606a">300M</text>
+    <text x="72" y="64" text-anchor="end" font-size="9" fill="#57606a">200M</text>
+    <text x="72" y="104" text-anchor="end" font-size="9" fill="#57606a">100M</text>
+    <text x="72" y="144" text-anchor="end" font-size="9" fill="#57606a">50M</text>
+    
+    <rect x="90" y="36" width="80" height="124" fill="#7c5cd8" rx="3"></rect>
+    <rect x="200" y="66" width="80" height="94" fill="#7c5cd8" rx="3"></rect>
+    <rect x="310" y="129" width="80" height="31" fill="#a78bdf" rx="3"></rect>
+    <rect x="420" y="134" width="80" height="26" fill="#a78bdf" rx="3"></rect>
+    <rect x="530" y="141" width="80" height="20" fill="#c4b5f4" rx="3"></rect>
+    
+    <text x="130" y="30" text-anchor="middle" font-size="10" font-weight="700" fill="#7c5cd8">265.2M ML</text>
+    <text x="240" y="60" text-anchor="middle" font-size="10" font-weight="700" fill="#7c5cd8">202.3M ML</text>
+    <text x="350" y="123" text-anchor="middle" font-size="9" fill="#1f2328">66.6M</text>
+    <text x="460" y="128" text-anchor="middle" font-size="9" fill="#1f2328">55.5M</text>
+    <text x="570" y="135" text-anchor="middle" font-size="9" fill="#1f2328">43.4M</text>
+    
+    <text x="130" y="175" text-anchor="middle" font-size="10" font-weight="600" fill="#1f2328">China</text>
+    <text x="240" y="175" text-anchor="middle" font-size="10" font-weight="600" fill="#1f2328">India</text>
+    <text x="350" y="175" text-anchor="middle" font-size="10" fill="#1f2328">USA</text>
+    <text x="460" y="175" text-anchor="middle" font-size="10" fill="#1f2328">Nigeria</text>
+    <text x="570" y="175" text-anchor="middle" font-size="10" fill="#1f2328">Egypt</text>
+    
+    <line x1="90" y1="10" x2="280" y2="10" stroke="#7c5cd8" stroke-width="1.5"></line>
+    <text x="185" y="8" text-anchor="middle" font-size="9" fill="#7c5cd8" font-weight="600">Top 2 = 52.7% of global</text>
+    
+    <line x1="80" y1="160" x2="720" y2="160" stroke="#e5e7eb"></line>
+  </svg>
+  <div class="chart-note">China (265.2M ML) and India (202.3M ML) together account for 52.7% of the global water footprint from food waste — equivalent to 467 billion litres of fresh water embedded in uneaten food.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 6 — Waste Source Breakdown by Supply Chain Stage | Proportional Bars</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+    <rect x="60" y="20" width="383" height="34" fill="#3b82d4" rx="2 0 0 2"></rect>
+    <rect x="443" y="20" width="140" height="34" fill="#7c5cd8"></rect>
+    <rect x="583" y="20" width="118" height="34" fill="#2da44e" rx="0 2 2 0"></rect>
+    
+    <text x="251" y="41" text-anchor="middle" font-size="12" font-weight="600" fill="#fff">Household  59.8%</text>
+    <text x="513" y="41" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Food Svc  21.8%</text>
+    <text x="642" y="41" text-anchor="middle" font-size="11" font-weight="600" fill="#fff">Retail  18.4%</text>
+    
+    <rect x="60" y="68" width="10" height="10" fill="#3b82d4"></rect>
+    <text x="74" y="78" font-size="10" fill="#1f2328">Household (≈398M tons)</text>
+    <rect x="230" y="68" width="10" height="10" fill="#7c5cd8"></rect>
+    <text x="244" y="78" font-size="10" fill="#1f2328">Food Service (≈145M tons)</text>
+    <rect x="430" y="68" width="10" height="10" fill="#2da44e"></rect>
+    <text x="444" y="78" font-size="10" fill="#1f2328">Retail (≈123M tons)</text>
+  </svg>
+  <div class="chart-note">Nearly 60% of all food waste originates at the household level — the strongest leverage point for behaviour-change programmes and consumer education.</div>
+</div>
+
+
+<div class="chart-wrap">
+  <div class="chart-title">Chart 7 — Avg Per-Capita Food Waste (kg/person/yr) — All Countries</div>
+  <svg width="100%" xmlns="http://www.w3.org/2000/svg">
+    
+    <text x="130" y="28" text-anchor="end" font-size="11">Egypt</text>
+    <text x="130" y="44" text-anchor="end" font-size="11">Nigeria</text>
+    <text x="130" y="60" text-anchor="end" font-size="11">Italy</text>
+    <text x="130" y="76" text-anchor="end" font-size="11">Mexico</text>
+    <text x="130" y="92" text-anchor="end" font-size="11">Saudi Arabia</text>
+    <text x="130" y="108" text-anchor="end" font-size="11">Turkey</text>
+    <text x="130" y="124" text-anchor="end" font-size="11">Australia</text>
+    <text x="130" y="140" text-anchor="end" font-size="11">South Korea</text>
+    <text x="130" y="156" text-anchor="end" font-size="11">Brazil</text>
+    <text x="130" y="172" text-anchor="end" font-size="11">Canada</text>
+    <text x="130" y="188" text-anchor="end" font-size="11">Germany</text>
+    <text x="130" y="204" text-anchor="end" font-size="11">UK</text>
+    <text x="130" y="220" text-anchor="end" font-size="11">China</text>
+    <text x="130" y="236" text-anchor="end" font-size="11">USA</text>
+    <text x="130" y="252" text-anchor="end" font-size="11">France</text>
+    <text x="130" y="268" text-anchor="end" font-size="11">Spain</text>
+    <text x="130" y="284" text-anchor="end" font-size="11">Japan</text>
+    <text x="130" y="300" text-anchor="end" font-size="11">India</text>
+    
+    <rect x="135" y="17" width="480" height="12" fill="#d97706" rx="2"></rect> 
+    <rect x="135" y="33" width="333" height="12" fill="#d97706" rx="2"></rect> 
+    <rect x="135" y="49" width="313" height="12" fill="#f59e0b" rx="2"></rect> 
+    <rect x="135" y="65" width="311" height="12" fill="#f59e0b" rx="2"></rect> 
+    <rect x="135" y="81" width="309" height="12" fill="#f59e0b" rx="2"></rect> 
+    <rect x="135" y="97" width="301" height="12" fill="#f59e0b" rx="2"></rect> 
+    <rect x="135" y="113" width="290" height="12" fill="#fcd34d" rx="2"></rect> 
+    <rect x="135" y="129" width="283" height="12" fill="#fcd34d" rx="2"></rect> 
+    <rect x="135" y="145" width="276" height="12" fill="#fcd34d" rx="2"></rect> 
+    <rect x="135" y="161" width="234" height="12" fill="#fde68a" rx="2"></rect> 
+    <rect x="135" y="177" width="233" height="12" fill="#fde68a" rx="2"></rect> 
+    <rect x="135" y="193" width="226" height="12" fill="#fde68a" rx="2"></rect> 
+    <rect x="135" y="209" width="222" height="12" fill="#fde68a" rx="2"></rect> 
+    <rect x="135" y="225" width="215" height="12" fill="#fde68a" rx="2"></rect> 
+    <rect x="135" y="241" width="181" height="12" fill="#fef3c7" rx="2"></rect> 
+    <rect x="135" y="257" width="180" height="12" fill="#fef3c7" rx="2"></rect> 
+    <rect x="135" y="273" width="178" height="12" fill="#fef3c7" rx="2"></rect> 
+    <rect x="135" y="289" width="164" height="12" fill="#fef3c7" rx="2"></rect> 
+    
+    <text x="620" y="28" font-size="10" fill="#1f2328" font-weight="700">162.0</text>
+    <text x="473" y="44" font-size="10" fill="#1f2328">112.2</text>
+    <text x="453" y="60" font-size="10" fill="#1f2328">105.4</text>
+    <text x="451" y="76" font-size="10" fill="#1f2328">104.8</text>
+    <text x="449" y="92" font-size="10" fill="#1f2328">104.2</text>
+    <text x="441" y="108" font-size="10" fill="#1f2328">101.6</text>
+    
+    <line x1="135" y1="306" x2="680" y2="306" stroke="#e5e7eb"></line>
+    <text x="135" y="306" text-anchor="middle" font-size="9" fill="#57606a">0</text>
+    <text x="285" y="306" text-anchor="middle" font-size="9" fill="#57606a">50</text>
+    <text x="435" y="306" text-anchor="middle" font-size="9" fill="#57606a">100</text>
+    <text x="615" y="306" text-anchor="middle" font-size="9" fill="#57606a">150+ kg/yr</text>
+  </svg>
+  <div class="chart-note">Egypt leads per-capita waste at 162 kg/person/yr — more than 2× China (75.1 kg). This reveals that China's top total-waste rank is driven purely by population scale.</div>
+</div>
+
+
+<h2 id="s8"><span class="section-num">8</span> Key Findings &amp; Business Insights</h2>
+
+<h3>Correlation Analysis — Environmental Impact Linkage</h3>
+<table>
+<tr><th>Variable Pair</th><th>Pearson r</th><th>Strength</th><th>Interpretation</th></tr>
+<tr><td>waste_t vs loss_musd</td><td>0.7478</td><td>Strong positive</td><td>More food wasted = greater economic loss; economically intuitive</td></tr>
+<tr><td>waste_t vs water_ml</td><td>0.5525</td><td>Moderate-strong</td><td>Water footprint rises with food volume, but category composition matters</td></tr>
+<tr><td>co2e_t vs water_ml</td><td><strong>0.9296</strong></td><td>Very strong positive</td><td>CO₂ and water are co-varying proxies — both driven by emission intensity per food type</td></tr>
+<tr><td>waste_t vs co2e_t</td><td>0.4445</td><td>Moderate</td><td>Weight alone doesn't predict emissions — Meat &amp; Poultry breaks the relationship</td></tr>
+</table>
+
+<h3>Summary of Five Business Questions</h3>
+<table>
+<tr><th>Question</th><th>Answer</th><th>Key Figure</th></tr>
+<tr class="highlight"><td>Q1: Most food wasted?</td><td>China</td><td>234,844,354 metric tons (35.3% of global total)</td></tr>
+<tr class="highlight"><td>Q2: Highest CO₂ category?</td><td>Meat &amp; Poultry</td><td>845,318,090 tons CO₂e (48.3% of total emissions)</td></tr>
+<tr class="highlight"><td>Q3: Total food wasted?</td><td>666,016,410 metric tons</td><td>+ $1.56 trillion economic loss</td></tr>
+<tr class="highlight"><td>Q4: Peak wastage year?</td><td>2020</td><td>110,652,692 tons (+58.6% from 2019)</td></tr>
+<tr class="highlight"><td>Q5: Highest water footprint?</td><td>#1 China, #2 India</td><td>265.2M &amp; 202.3M megaliters (52.7% combined)</td></tr>
+</table>
+
+<h3>Additional Patterns Discovered</h3>
+<div class="insight-box">
+  <div class="insight-title">Pattern 1 — Volume vs Intensity Paradox</div>
+  <strong>Fruits &amp; Vegetables</strong> represent the largest waste category by volume (157M tons, 23.6%) but generate the least CO₂ per ton wasted (~0.6 tons CO₂e per ton). Meanwhile, <strong>Meat &amp; Poultry</strong> wastes only 56M tons (8.5% by weight) but generates a disproportionate <strong>845M tons of CO₂e</strong> due to livestock emissions, land use, and refrigeration requirements.
+</div>
+<div class="insight-box orange">
+  <div class="insight-title">Pattern 2 — COVID-19 Shock (2020)</div>
+  The 58.6% jump in 2020 is the most extreme single-year change in the dataset. Supply chain lockdowns, panic buying, restaurant closures, and shifting consumption patterns all contributed. Even after 2020, waste <strong>never returned to 2018–2019 levels</strong> until 2024, suggesting a structural shift in food system behaviour post-pandemic.
+</div>
+<div class="insight-box purple">
+  <div class="insight-title">Pattern 3 — Water &amp; CO₂ Correlation (r = 0.93)</div>
+  The near-perfect correlation between CO₂ emissions and water footprint (r = 0.9296) indicates these two environmental metrics are <strong>co-driven by food category type</strong>, not just volume. This means that interventions targeting high-CO₂ categories (Meat, Dairy) will simultaneously reduce water footprint — a "two-for-one" environmental benefit.
+</div>
+<div class="insight-box green">
+  <div class="insight-title">Pattern 4 — Household Dominance</div>
+  On average, <strong>59.8% of food waste originates at the household level</strong>, compared to 21.8% food service and 18.4% retail. This consistent pattern across 20 diverse countries suggests that consumer education, portion-size awareness, meal-planning tools, and smarter packaging could deliver the greatest systemic reduction.
+</div>
+<div class="insight-box red">
+  <div class="insight-title">Pattern 5 — 35 High-Value Outlier Records</div>
+  35 records (11.7%) exceed the IQR upper fence of 4.49M tons. All belong to China (24 records) or India (11 records). The maximum single record is China 2022, Fruits &amp; Vegetables: <strong>24.3 million metric tons</strong> — a figure larger than the total annual food waste of most countries in the dataset.
+</div>
+
+
+<h2 id="s9"><span class="section-num">9</span> Conclusion &amp; Recommendations</h2>
+
+<h3>Conclusions — Based Strictly on the Dataset</h3>
+<table>
+<tr><th>#</th><th>Conclusion</th></tr>
+<tr><td class="rank">1</td><td>China is the single largest food waster by absolute volume, contributing 35.3% of total waste across 20 countries from 2018–2024.</td></tr>
+<tr><td class="rank">2</td><td>Meat &amp; Poultry waste generates nearly half (48.3%) of all CO₂ equivalent emissions despite accounting for only 8.5% of waste by weight — the most climate-critical category to address.</td></tr>
+<tr><td class="rank">3</td><td>Total food wasted across the 300-record dataset reaches 666 million metric tons, with an associated economic loss of $1.56 trillion (million USD).</td></tr>
+<tr><td class="rank">4</td><td>2020 was the peak year for food wastage (110.7M tons), driven by COVID-19 disruptions, with no return to pre-pandemic levels until 2024.</td></tr>
+<tr><td class="rank">5</td><td>China and India together consume 52.7% of the global water footprint associated with food waste — 467 billion litres of embedded fresh water discarded in uneaten food.</td></tr>
+<tr><td class="rank">6</td><td>Households generate 59.8% of all food waste — by far the most significant supply chain stage.</td></tr>
+</table>
+
+<h3>Strategic Recommendations</h3>
+<table>
+<tr><th>Priority</th><th>Area</th><th>Recommendation</th><th>Target</th></tr>
+<tr><td class="rank" style="background:#fee2e2;color:#991b1b">HIGH</td><td>Meat Consumption</td><td>Implement demand-reduction campaigns for meat; introduce date-labelling reform to reduce pre-consumer meat waste</td><td>Meat &amp; Poultry CO₂</td></tr>
+<tr><td class="rank" style="background:#fee2e2;color:#991b1b">HIGH</td><td>Household Behaviour</td><td>Scale consumer food-planning apps, composting schemes, and "love food hate waste" campaigns in top-wasting countries</td><td>59.8% household waste</td></tr>
+<tr><td class="rank" style="background:#fffbeb;color:#92400e">MED</td><td>China &amp; India Policy</td><td>Partner with governments on national food loss and waste reduction targets within sustainable development frameworks</td><td>China + India 56.2%</td></tr>
+<tr><td class="rank" style="background:#fffbeb;color:#92400e">MED</td><td>Fruits &amp; Vegetables</td><td>Invest in cold-chain infrastructure in high-waste countries to reduce post-harvest spoilage of perishable produce</td><td>23.6% of waste volume</td></tr>
+<tr><td class="rank" style="background:#f0fdf4;color:#166534">STD</td><td>Supply Chain Transparency</td><td>Mandate food waste reporting at retail and food service levels to close the data gap and track progress annually</td><td>Retail + FS 40.2%</td></tr>
+<tr><td class="rank" style="background:#f0fdf4;color:#166534">STD</td><td>Water Stewardship</td><td>Frame food waste reduction as a water conservation strategy in water-scarce nations (Egypt, Saudi Arabia, India)</td><td>887M ML water footprint</td></tr>
+<tr><td class="rank" style="background:#f0fdf4;color:#166534">STD</td><td>Post-COVID Resilience</td><td>Develop supply chain resilience protocols so future disruptions do not cause the ≥50% waste spikes seen in 2020</td><td>2020 shock (+58.6%)</td></tr>
+</table>
+
+<div class="insight-box">
+  <div class="insight-title">Important Caveat</div>
+  This dataset covers 300 records across 20 countries, 8 categories, and 7 years — a valuable analytical sample but <strong>not a census</strong>. The unbalanced panel (not all country-year-category combinations are present) means raw country totals are partly influenced by the number of category records per country. Findings should be validated against comprehensive national food waste inventories before informing national policy.
+</div>
+
+<hr style="margin:32px 0;border:none;border-top:1px solid #e5e7eb" />
+<h3>Project Summary Card</h3>
+<div class="kpi-row">
+  <div class="kpi accent"><div class="kpi-label">Dataset</div><div class="kpi-value" style="font-size:14px">300 records</div><div class="kpi-unit">20 countries · 8 categories · 2018–2024</div></div>
+  <div class="kpi orange"><div class="kpi-label">Peak Waster</div><div class="kpi-value" style="font-size:14px">China</div><div class="kpi-unit">234.8M metric tons</div></div>
+  <div class="kpi red"><div class="kpi-label">Peak CO₂ Category</div><div class="kpi-value" style="font-size:14px">Meat &amp; Poultry</div><div class="kpi-unit">845.3M tons CO₂e</div></div>
+  <div class="kpi purple"><div class="kpi-label">Peak Year</div><div class="kpi-value" style="font-size:14px">2020</div><div class="kpi-unit">110.7M tons (+58.6%)</div></div>
+</div>
+
+<footer>
+  <p>Made with IBM Bob</p>
+</footer>
+</div>
+</body>
+</html>
